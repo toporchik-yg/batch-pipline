@@ -16,6 +16,7 @@ RUN wget https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11
 # Копируем все JAR'ы для работы с MinIO (s3a)
 COPY ./jars /opt/spark/jars/
 
+
 # Автоматически формируем переменную окружения для всех JAR'ов в папке
 RUN export SPARK_JARS=$(echo /opt/spark/jars/*.jar | tr ' ' ',') && \
     echo "export SPARK_EXTRA_JARS=$SPARK_JARS" >> /etc/profile.d/spark_jars.sh

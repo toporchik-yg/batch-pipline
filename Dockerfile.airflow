@@ -23,6 +23,7 @@ ENV SPARK_EXTRA_JARS=/opt/jars/aws-java-sdk-bundle-1.12.526.jar,/opt/jars/hadoop
 USER airflow
 
 # Копируем и устанавливаем Python зависимости
+RUN pip install faker==40.18.0
 COPY ./spark/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 

@@ -24,7 +24,7 @@ services:
   postgres-src:
     image: postgres:14
     container_name: postgres-src
-    command: postgres -c wal_level=logical -c max_replication_slots=5 -c max_wal_senders=5
+    command: postgres -c wal_level=logical -c max_replication_slots=5 -c max_wal_senders=5 -c listen_addresses='*'
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
@@ -192,7 +192,7 @@ services:
     environment:
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor
       - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
-      - AIRFLOW__CORE__FERNET_KEY=please_change_me
+      - AIRFLOW__CORE__FERNET_KEY=6t1DLYu9oRZoJENOgo8BaxfC08aJNHKf-wXp4U9_bp0=
       - AIRFLOW__CORE__LOAD_EXAMPLES=False
     networks: [de_net]
 
@@ -209,13 +209,15 @@ services:
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor
       - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
       - AIRFLOW__WEBSERVER__RBAC=True
-      - AIRFLOW__CORE__FERNET_KEY=please_change_me
+      - AIRFLOW__CORE__FERNET_KEY=6t1DLYu9oRZoJENOgo8BaxfC08aJNHKf-wXp4U9_bp0=
       - AIRFLOW__CORE__LOAD_EXAMPLES=False
       - AIRFLOW_CONN_S3_CONN=s3://minio:minio123@minio:9000/
     volumes:
       - ./dags:/opt/airflow/dags
       - ./plugins:/opt/airflow/plugins
       - ./logs:/opt/airflow/logs
+      - ./scripts:/home/jovyan/scripts
+      - ./spark/jars:/opt/spark/jars
     ports:
       - "8080:8080"
     networks: [de_net]
@@ -232,13 +234,16 @@ services:
     environment:
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor
       - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres-airflow:5432/airflow
-      - AIRFLOW__CORE__FERNET_KEY=please_change_me
+      - AIRFLOW__CORE__FERNET_KEY=6t1DLYu9oRZoJENOgo8BaxfC08aJNHKf-wXp4U9_bp0=
       - AIRFLOW__CORE__LOAD_EXAMPLES=False
       - AIRFLOW_CONN_S3_CONN=s3://minio:minio123@minio:9000/
     volumes:
       - ./dags:/opt/airflow/dags
       - ./plugins:/opt/airflow/plugins
       - ./logs:/opt/airflow/logs
+      - ./scripts:/opt/airflow/scripts
+      - ./scripts:/home/jovyan/scripts
+      - ./spark/jars:/opt/spark/jars
     networks: [de_net]
 
 
@@ -276,9 +281,10 @@ services:
      - de_net
 
   # --------- Spark ----------
-  spark:
-    image: apache/spark:3.5.1
-    container_name: spark
+
+  spark-master:
+    image: bitnamilegacy/spark:3.5.1
+    container_name: spark-master
     ports:
       - "7077:7077"  # Spark
       - "8081:8080"  # Spark UI
@@ -291,6 +297,22 @@ services:
       - MINIO_ACCESS_KEY=minio
       - MINIO_SECRET_KEY=minio123
     networks: [de_net]
+
+  spark-worker:
+      image: bitnamilegacy/spark:3.5.1
+      container_name: spark-worker
+      volumes:
+        - ./scripts:/home/jovyan/scripts
+        - ./spark/jars:/opt/spark/jars
+      environment:
+        - SPARK_MODE=worker
+        - SPARK_WORKER_CORES=2
+        - SPARK_MASTER_URL=spark://spark-master:7077
+        - SPARK_WORKER_MEMORY=2G
+      depends_on:
+        - spark-master
+      #command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+      networks: [de_net]
 
   # --------- Jupyter ----------
   jupyter:
@@ -310,4 +332,4 @@ services:
       - JUPYTER_TOKEN=admin
     networks: [de_net]
     depends_on:
-      - spark
+      - spark-master
