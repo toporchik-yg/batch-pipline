@@ -288,6 +288,7 @@ services:
     ports:
       - "7077:7077"  # Spark
       - "8081:8080"  # Spark UI
+      - "6066:6066"  # REST API
     volumes:
       - ./scripts:/home/jovyan/scripts
       - ./spark/jars:/opt/spark/jars
@@ -296,6 +297,8 @@ services:
       - MINIO_ENDPOINT=http://minio:9000
       - MINIO_ACCESS_KEY=minio
       - MINIO_SECRET_KEY=minio123
+      - SPARK_MASTER_REST_SERVER_ENABLED=true
+      - SPARK_MASTER_REST_PORT=6066
     networks: [de_net]
 
   spark-worker:
@@ -306,12 +309,12 @@ services:
         - ./spark/jars:/opt/spark/jars
       environment:
         - SPARK_MODE=worker
-        - SPARK_WORKER_CORES=2
+        - SPARK_WORKER_CORES=4
         - SPARK_MASTER_URL=spark://spark-master:7077
-        - SPARK_WORKER_MEMORY=2G
+        - SPARK_WORKER_MEMORY=4G
       depends_on:
         - spark-master
-      #command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+      command: /opt/bitnami/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
       networks: [de_net]
 
   # --------- Jupyter ----------
@@ -333,3 +336,37 @@ services:
     networks: [de_net]
     depends_on:
       - spark-master
+
+# --------- Trino ----------
+  trino:
+    image: trinodb/trino:476
+    container_name: trino
+    ports:
+      - "8086:8086"
+    volumes:
+      - ./trino/etc:/etc/trino
+    environment:
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
+      - AWS_REGION=us-east-1
+      - S3_USE_PATH_STYLE_ACCESS=true
+      - AWS_ENDPOINT_URL=http://minio:9000
+      - AWS_S3_DISABLE_SSL=true
+    networks: [de_net]
+
+  iceberg-rest:
+    image: tabulario/iceberg-rest:0.7.0
+    container_name: iceberg-rest
+    ports:
+      - "8181:8181"
+    environment:
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
+      - AWS_REGION=us-east-1
+      - CATALOG_WAREHOUSE=s3://bucket/iceberg/
+      - CATALOG_IO_IMPL=org.apache.iceberg.aws.s3.S3FileIO
+      - CATALOG_S3_ENDPOINT=http://minio:9000
+      - CATALOG_S3_PATH_STYLE_ACCESS=true
+    networks: [ de_net ]
+    depends_on:
+      - minio
