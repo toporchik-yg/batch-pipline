@@ -10,11 +10,13 @@ default_args = {
     'depends_on_past': False,
     'start_date': datetime(2026, 5, 21),
 
+
 }
 
 with DAG(
     dag_id='minio_to_clickhouse_dag',
     default_args=default_args,
+    catchup=False,
 ) as dag:
     minio_to_clickhouse_task = SparkSubmitOperator(
         task_id='minio_to_clickhouse_task',

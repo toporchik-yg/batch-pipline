@@ -13,7 +13,7 @@ Kafka Producer для отправки структурированных дан
 """
 
 # Конфигурация Kafka
-KAFKA_BROKER = 'localhost:29092'  # Брокер Kafka в формате host:port (внешний доступ)
+KAFKA_BROKER = '127.0.0.1:29092'  # Брокер Kafka в формате host:port (внешний доступ)
 TOPIC_NAME = 'sensor_metrics'    # Топик для отправки данных
 
 # Инициализация producer с JSON сериализацией

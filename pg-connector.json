@@ -4,14 +4,15 @@
     "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
     "database.hostname": "postgres-src",
     "database.port": "5432",
-    "database.user": "postgres",
-    "database.password": "postgres",
+    "database.user": "dbz_user",
+    "database.password": "password",
     "database.dbname": "mydb",
+    "database.server.name": "transactions_stream_topic",
     "plugin.name": "pgoutput",
     "slot.name": "debezium_slot",
     "publication.name": "debezium_pub",
     "publication.autocreate.mode": "filtered",
-    "table.include.list": "public.orders",
+    "table.include.list": "stg.transactions_stream",
     "topic.prefix": "pg",
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
     "value.converter": "org.apache.kafka.connect.json.JsonConverter",
@@ -19,6 +20,11 @@
     "value.converter.schemas.enable": "false",
     "transforms": "unwrap",
     "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
-    "tasks.max": "1"
+    "tasks.max": "1",
+    "schema.include.list": "stg",
+    "snapshot.mode": "initial",
+    "decimal.handling.mode": "double",
+    "binary.handling.mode": "bytes",
+    "time.precision.mode": "connect"
   }
 }

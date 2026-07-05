@@ -4,9 +4,9 @@ from datetime import datetime, date
 spark = SparkSession.builder.appName("S3_to_ClickHouse").getOrCreate()
 today = date.today()
 default_folders = ['batch_output', 'kafka_output', 'generate'] # для удобства
-bucket_folder = 'batch_output'
+bucket_folder = default_folders[1]
 # Читаем паркеты из MinIO
-df = spark.read.parquet(f"s3a://bucket/{bucket_folder}/{today}/")
+df = spark.read.parquet(f"s3a://bucket/{bucket_folder}/")
 
 # JDBC параметры ClickHouse (HTTP-порт 8123)
 clickhouse_url = "jdbc:clickhouse://clickhouse:8123/default"

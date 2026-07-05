@@ -10,7 +10,7 @@ https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-bundle/1.12.526/aws-ja
 
 Invoke-RestMethod -Method Post -Uri http://localhost:8083/connectors/ -ContentType "application/json" -InFile .\pg-connector.json
 
-docker exec -it spark spark-submit --jars /home/jovyan/jars/hadoop-aws-3.3.6.jar,/home/jovyan/jars/aws-java-sdk-bundle-1.12.262.jar --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0 --conf spark.hadoop.fs.s3a.endpoint=http://minio:9000 --conf spark.hadoop.fs.s3a.access.key=minio --conf spark.hadoop.fs.s3a.secret.key=minio123 --conf spark.hadoop.fs.s3a.path.style.access=true /home/jovyan/scripts/kafka_to_minio.py
+docker exec -it spark-master spark-submit --jars /home/jovyan/jars/hadoop-aws-3.3.6.jar,/home/jovyan/jars/aws-java-sdk-bundle-1.12.262.jar --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0 --conf spark.hadoop.fs.s3a.endpoint=http://minio:9000 --conf spark.hadoop.fs.s3a.access.key=minio --conf spark.hadoop.fs.s3a.secret.key=minio123 --conf spark.hadoop.fs.s3a.path.style.access=true /home/jovyan/scripts/kafka_to_minio.py
 
 
 запуск pg_to_minio (открыть терминал, вставить)

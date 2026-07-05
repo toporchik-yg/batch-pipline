@@ -136,6 +136,7 @@ services:
         mc mb local/bucket || true &&
         mc mb local/bucket/batch_output || true &&
         mc mb local/bucket/kafka_output || true &&
+        mc mb local/bucket/iceberg || true
         exit 0
       "
     networks: [de_net]
@@ -352,21 +353,37 @@ services:
       - S3_USE_PATH_STYLE_ACCESS=true
       - AWS_ENDPOINT_URL=http://minio:9000
       - AWS_S3_DISABLE_SSL=true
-    networks: [de_net]
-
-  iceberg-rest:
-    image: tabulario/iceberg-rest:0.7.0
-    container_name: iceberg-rest
-    ports:
-      - "8181:8181"
-    environment:
-      - AWS_ACCESS_KEY_ID=minio
-      - AWS_SECRET_ACCESS_KEY=minio123
-      - AWS_REGION=us-east-1
-      - CATALOG_WAREHOUSE=s3://bucket/iceberg/
-      - CATALOG_IO_IMPL=org.apache.iceberg.aws.s3.S3FileIO
-      - CATALOG_S3_ENDPOINT=http://minio:9000
-      - CATALOG_S3_PATH_STYLE_ACCESS=true
     networks: [ de_net ]
-    depends_on:
-      - minio
+
+  postgres-iceberg:
+      image: postgres:13
+      environment:
+        POSTGRES_USER: iceberg
+        POSTGRES_PASSWORD: iceberg
+        POSTGRES_DB: iceberg_catalog
+      ports:
+        - "5437:5437"
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U iceberg -d iceberg_catalog"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+
+
+  rest:
+    image: tabulario/iceberg-rest:1.6.0
+    ports:
+      - "8182:8182"
+    environment:
+      - AWS_ACCESS_KEY_ID=minioadmin
+      - AWS_SECRET_ACCESS_KEY=minioadmin
+      - AWS_REGION=us-east-1
+      - CATALOG_WAREHOUSE=s3://datalake/
+      - CATALOG_IO__IMPL=org.apache.iceberg.aws.s3.S3FileIO
+      - CATALOG_S3_ENDPOINT=http://minio:9000
+      - CATALOG_S3_PATH__STYLE__ACCESS=true
+      - CATALOG_URI=jdbc:postgresql://postgres-iceberg:5432/iceberg_catalog?user=iceberg&password=iceberg
+      - CATALOG_JDBC_DRIVER=org.postgresql.Driver
+      - CATALOG_JDBC_USER=iceberg
+      - CATALOG_JDBC_PASSWORD=iceberg
+    restart: on-failure

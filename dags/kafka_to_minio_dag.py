@@ -43,9 +43,10 @@ with DAG(
         executor_memory='1G',
         driver_memory='1G',
         name='kafka_to_minio',
-        jars='/opt/spark/jars/clickhouse-jdbc-0.5.0-all.jar'
-            '/opt/spark/jars/aws-java-sdk-bundle-1.12.526.jar,',
-        packages='org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1',
+        # Исправлено: jars через запятую без пробелов
+        jars='/opt/spark/jars/clickhouse-jdbc-0.5.0-all.jar,/opt/spark/jars/aws-java-sdk-bundle-1.12.262.jar',
+        # Исправлено: packages как строка
+        packages='org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,org.apache.hadoop:hadoop-aws:3.3.4,com.amazonaws:aws-java-sdk-bundle:1.12.262',
         conf={
             'spark.hadoop.fs.s3a.endpoint': 'http://minio:9000',
             'spark.hadoop.fs.s3a.access.key': 'minio',
@@ -65,3 +66,8 @@ start_streaming
              '/opt/spark/jars/hadoop-client-api-3.3.6.jar,'
              '/opt/spark/jars/hadoop-auth-3.3.6.jar,'
              '/opt/spark/jars/hadoop-common-3.3.6.jar',"""
+
+
+"""jars='/opt/spark/jars/clickhouse-jdbc-0.5.0-all.jar'
+            '/opt/spark/jars/aws-java-sdk-bundle-1.12.526.jar,',
+        packages='org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1',"""
